@@ -73,29 +73,28 @@ resource "aws_iam_role_policy_attachment" "ssm_managed_instance" {
 # EKS Cluster
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 21.1"
+  version = "21.1.5"
 
-  cluster_name    = var.cluster_name
-  cluster_version = var.cluster_version
+  name    = var.cluster_name
+  kubernetes_version = var.cluster_version
 
-  cluster_endpoint_public_access  = true
-  cluster_endpoint_private_access = true
+  endpoint_public_access  = true
+  endpoint_private_access = true
 
   # Optional: Adds the current caller identity as an administrator via cluster access entry
   enable_cluster_creator_admin_permissions = true
 
   # Disable KMS encryption
-  create_kms_key            = false
-  cluster_encryption_config = {}
+  create_kms_key = false
+  encryption_config = null
 
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.public_subnets
 
-
-
-  cluster_addons = {
+  addons = {
 
     vpc-cni = {
+      before_compute = true
       most_recent = true
       configuration_values = jsonencode({
         env = {
@@ -130,6 +129,7 @@ module "eks" {
     }
 
     eks-pod-identity-agent = {
+      before_compute = true
       most_recent       = true
       resolve_conflicts = "OVERWRITE"
     }
@@ -144,10 +144,6 @@ module "eks" {
     }
   }
 
-
-
-  create_cluster_security_group = false
-  create_node_security_group    = false
 
   eks_managed_node_groups = {
     default = {
