@@ -1,0 +1,10 @@
+# Compiled files
+*.tfstate
+*.tfstate.backup
+
+# No unencrypted plans
+*.tfplan
+
+# Module directory
+.terraform
+*.tfplan
