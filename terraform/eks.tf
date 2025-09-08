@@ -178,3 +178,14 @@ module "eks" {
   tags = local.tags
 }
 
+# Security group rule to allow all traffic between EKS managed nodes
+resource "aws_security_group_rule" "node_to_node_all_traffic" {
+  type                     = "ingress"
+  from_port                = 0
+  to_port                  = 65535
+  protocol                 = "-1"
+  source_security_group_id = module.eks.node_security_group_id
+  security_group_id        = module.eks.node_security_group_id
+  description              = "Allow all traffic between EKS managed nodes"
+}
+
